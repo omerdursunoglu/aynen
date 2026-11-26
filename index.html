@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>AYNEN SİMÜLATÖR — Betül Canlı Yayın (Hotel Trakia Devlog #14)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top YouTube-style slim header (desktop primarily, compact on mobile) -->
+    <header class="yt-topbar">
+      <div class="yt-topbar-left">
+        <div class="yt-logo" aria-label="YouTube Canlı Parodi">
+          <span class="yt-play-badge">▶</span>
+          <span class="yt-brand-text">YouTube<sup>TR</sup></span>
+        </div>
+        <span class="topbar-divider">•</span>
+        <span class="topbar-tag">AYNEN SİMÜLATÖR</span>
+      </div>
+
+      <div class="yt-topbar-center">
+        <div class="fake-search">
+          <span>hotel trakia devlog aynen edition</span>
+          <span class="fake-search-icon">🔍</span>
+        </div>
+      </div>
+
+      <div class="yt-topbar-right">
+        <div class="combo-pill" id="headerComboPill" aria-live="polite">
+          <span class="combo-label">KOMBO</span>
+          <span class="combo-value" id="headerComboVal">x0</span>
+        </div>
+        <button type="button" class="icon-btn" id="muteBtn" aria-label="Sesi Kapat/Aç" title="Sesi Kapat / Aç (M)">
+          <span id="muteIcon">🔊</span>
+          <span class="mute-text" id="muteText">Ses Açık</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main YouTube Live Watch Layout -->
+    <main class="watch-layout">
+      <!-- Left Column (Desktop 70%): 16:9 Live Player + Stream Info -->
+      <section class="player-column">
+        <div class="player-wrapper" id="playerWrapper">
+          <canvas id="gameCanvas" width="640" height="360" aria-label="Hotel Trakia Devlog Canlı Yayın Ekranı"></canvas>
+
+          <!-- Floating effects layer (combo text, floating 'aynen' particles) -->
+          <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+          <!-- Top-right floating player mute & combo HUD for mobile/fullscreen convenience -->
+          <div class="player-top-controls">
+            <div class="audio-warning-toast hidden" id="audioWarningToast" role="status">
+              <span>⚠️ assets/aynen.mp3 bekleniyor (yedek ses aktif)</span>
+              <button type="button" class="toast-close" id="closeAudioWarning" aria-label="Uyarıyı kapat">✕</button>
+            </div>
+          </div>
+
+          <!-- Start / Audio Unlock Overlay -->
+          <div class="start-overlay" id="startOverlay">
+            <div class="start-card">
+              <div class="start-live-pill">
+                <span class="pulse-dot"></span>
+                CANLI YAYIN HAZIR
+              </div>
+              <h1>AYNEN SİMÜLATÖR</h1>
+              <p class="start-subtitle">
+                <strong>@Betül</strong> yayın sırasında chat'e bakmadan kodu anlatıyor.
+                Sarı <strong>@Betül</strong> mesajlarını yakalayıp zamanında <strong>AYNEN!</strong> de —
+                ama tuzak sorulara dikkat et!
+              </p>
+              <div class="start-mode-preview">
+                <button type="button" class="mode-chip active" data-mode="marathon">⏱️ 60sn Yayın Maratonu</button>
+                <button type="button" class="mode-chip" data-mode="endless">∞ Sonsuz Aynen</button>
+              </div>
+              <button type="button" class="start-btn" id="startStreamBtn">
+                <span class="start-btn-icon">▶</span>
+                YAYINI BAŞLAT
+              </button>
+              <p class="start-hint">Masaüstü: <code>Space</code> / <code>Enter</code> veya Tıkla • Mobil: Tek elle dokun</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stream Metadata & Controls Bar -->
+        <div class="stream-info-bar">
+          <div class="stream-title-row">
+            <h1 class="stream-title">Hotel Trakia Devlog #14 | Bug Çözüyoruz (Aynen Edition)</h1>
+            <div class="timer-pill" id="timerPill">
+              <span class="timer-label" id="timerLabel">SÜRE</span>
+              <span class="timer-value" id="timerValue">01:00</span>
+            </div>
+          </div>
+
+          <div class="stream-meta-row">
+            <div class="channel-block">
+              <div class="channel-avatar" aria-hidden="true">B</div>
+              <div class="channel-details">
+                <div class="channel-name-line">
+                  <span class="channel-name">Betül Dev</span>
+                  <span class="verified-badge" title="Onaylı Geliştirici">✓</span>
+                  <span class="live-badge"><span class="live-dot"></span> CANLI</span>
+                </div>
+                <div class="viewer-stats">
+                  <span id="viewerCount">1.248</span> izleyici • <span class="pending-stat" id="pendingHint">Chat akıyor</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stream-actions">
+              <div class="mode-switcher" role="group" aria-label="Oyun Modu Seçici">
+                <button type="button" class="mode-btn active" id="modeMarathonBtn" data-mode="marathon">60sn Yayın Maratonu</button>
+                <button type="button" class="mode-btn" id="modeEndlessBtn" data-mode="endless">Sonsuz Aynen</button>
+              </div>
+
+              <button type="button" class="like-pill" id="likeBtn" title="Yayını Beğen">
+                <span>👍</span>
+                <span id="likeCount">412</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (Desktop 30%) / Middle+Bottom on Mobile: YouTube Live Chat + Giant AYNEN Button -->
+      <aside class="chat-column" aria-label="Canlı Sohbet Paneli">
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <span class="chat-header-title">Canlı sohbet</span>
+            <span class="chat-dropdown">▾</span>
+          </div>
+          <div class="chat-header-right">
+            <span class="combo-badge" id="chatComboBadge">Kombo: x0</span>
+            <span class="aynen-count-badge" id="aynenCountBadge">0 Aynen</span>
+          </div>
+        </div>
+
+        <!-- Pending mention urgency bar -->
+        <div class="mention-alert-strip" id="mentionAlertStrip">
+          <span id="mentionAlertText">💬 @Betül etiketlerini yakala!</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"></div>
+
+        <!-- Giant AYNEN Action Dock -->
+        <div class="aynen-dock">
+          <button type="button" class="aynen-btn" id="aynenBtn">
+            <span class="aynen-btn-glow" aria-hidden="true"></span>
+            <span class="aynen-btn-label">AYNEN!</span>
+            <span class="aynen-btn-sub">SPACE / ENTER / DOKUN</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- End of Stream Report Modal (60s Marathon) -->
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="report-card">
+      <div class="report-header">
+        <span class="report-badge">YAYIN SONU KARNESİ</span>
+        <h2 id="reportTitle">Yayın Bitti!</h2>
+        <div class="streamer-rank-box">
+          <span class="rank-caption">Yayıncı Unvanın</span>
+          <strong class="rank-title" id="reportRank">Hızlı Aynenci</strong>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="stat-box">
+          <span class="stat-label">Toplam Aynen</span>
+          <strong class="stat-num" id="reportTotal">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">En Yüksek Kombo</span>
+          <strong class="stat-num highlight-orange" id="reportCombo">x0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Tuzak Aynenleri</span>
+          <strong class="stat-num highlight-red" id="reportTraps">0</strong>
+          <span class="stat-note" id="reportTrapNote">Tuzaklara düşmedin!</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Zirve İzleyici</span>
+          <strong class="stat-num highlight-green" id="reportPeak">1.248</strong>
+        </div>
+      </div>
+
+      <div class="trap-recap hidden" id="trapRecapBox">
+        <div class="trap-recap-title">📜 Yayında Onayladığın Şüpheli Sözler:</div>
+        <ul class="trap-recap-list" id="trapRecapList"></ul>
+      </div>
+
+      <div class="report-actions">
+        <button type="button" class="btn-secondary" id="copyScoreBtn">📋 Skoru Kopyala</button>
+        <button type="button" class="btn-primary" id="restartBtn">🔴 Tekrar Yayına Gir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="chatData.js"></script>
+  <script src="canvasScene.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
